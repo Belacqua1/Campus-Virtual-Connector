@@ -139,3 +139,175 @@ describe("resumen_notas", () => {
     ]);
   });
 });
+
+describe("tareas_curso", () => {
+  const respuestas = {
+    mod_assign_get_assignments: fixture("assignments"),
+    // La tarea 12 no permite ver el estado de entrega.
+    mod_assign_get_submission_status: (p: URLSearchParams) =>
+      p.get("assignid") === "11" ? fixture("submission_status") : excepcionMoodle("nopermissions", "Sin permiso"),
+  };
+
+  it("devuelve cada tarea con fechas, enunciado y estado; si el estado falla, lo deja en null (AC3)", async () => {
+    const { llamar, llamadas } = await conectar(respuestas);
+    const { isError, datos } = await llamar("tareas_curso", { curso_id: 101 });
+    expect(isError).toBe(false);
+    expect(llamadas[0].params.get("courseids[0]")).toBe("101");
+    expect(datos).toEqual([
+      {
+        id: 11,
+        nombre: "Tarea 1",
+        abre: fecha(1780660800),
+        vence: fecha(1781784000),
+        cierre: null,
+        estado_entrega: "submitted",
+        estado_calificacion: "notgraded",
+        enunciado: "Resolver la guía de ejercicios.\nFormato PDF.",
+        adjuntos: ["guia.pdf"],
+      },
+      {
+        id: 12,
+        nombre: "Tarea 2",
+        abre: null,
+        vence: fecha(1783252800),
+        cierre: fecha(1783252800),
+        estado_entrega: null,
+        estado_calificacion: null,
+        enunciado: "",
+        adjuntos: [],
+      },
+    ]);
+  });
+});
+
+describe("notas_curso", () => {
+  it("devuelve cada ítem con nota, rango, ponderación y retroalimentación", async () => {
+    const { llamar, llamadas } = await conectar({ ...SITE_INFO, gradereport_user_get_grade_items: fixture("grade_items") });
+    const { datos } = await llamar("notas_curso", { curso_id: 101 });
+    const p = llamadas.find((l) => l.wsfunction === "gradereport_user_get_grade_items")!.params;
+    expect(p.get("courseid")).toBe("101");
+    expect(p.get("userid")).toBe("1234");
+    expect(datos).toEqual([
+      {
+        item: "Control 1",
+        nota: "6,0",
+        rango: "1–7",
+        porcentaje: "83,33 %",
+        ponderacion: "20,00 %",
+        retroalimentacion: "Muy bien, revisa el ítem 3.",
+        calificado: fecha(1781092800),
+      },
+      {
+        item: "TOTAL DEL CURSO",
+        nota: null,
+        rango: "1–7",
+        porcentaje: null,
+        ponderacion: null,
+        retroalimentacion: null,
+        calificado: null,
+      },
+    ]);
+  });
+});
+
+describe("contenido_curso", () => {
+  it("lista secciones y elementos visibles con sus archivos (AC4)", async () => {
+    const { llamar } = await conectar({ core_course_get_contents: fixture("course_contents") });
+    expect((await llamar("contenido_curso", { curso_id: 101 })).datos).toEqual([
+      {
+        seccion: "General",
+        resumen: "Bienvenidos al curso",
+        elementos: [
+          { nombre: "Avisos", tipo: "forum", url: "https://moodle.test/mod/forum/view.php?id=31", archivos: [] },
+          {
+            nombre: "Programa",
+            tipo: "resource",
+            url: "https://moodle.test/mod/resource/view.php?id=32",
+            archivos: [{ nombre: "programa.pdf", tamano_kb: 200 }],
+          },
+        ],
+      },
+      { seccion: "Unidad 1", elementos: [] },
+    ]);
+  });
+});
+
+describe("avisos_curso", () => {
+  const respuestas = {
+    mod_forum_get_forums_by_courses: fixture("forums"),
+    mod_forum_get_forum_discussions: (p: URLSearchParams) =>
+      fixture(p.get("forumid") === "1" ? "discussions_avisos" : "discussions_consultas"),
+  };
+
+  it("por defecto lee solo el foro de avisos, del más reciente al más antiguo (AC4)", async () => {
+    const { llamar, llamadas } = await conectar(respuestas);
+    const { datos } = await llamar("avisos_curso", { curso_id: 101 });
+    const foros = llamadas.filter((l) => l.wsfunction === "mod_forum_get_forum_discussions");
+    expect(foros.map((l) => l.params.get("forumid"))).toEqual(["1"]);
+    expect(foros[0].params.get("perpage")).toBe("10");
+    expect(datos).toEqual([
+      {
+        foro: "Avisos",
+        asunto: "Prueba reprogramada",
+        autor: "Docente Prueba",
+        fecha: fecha(1781438400),
+        mensaje: "La prueba se mueve al jueves.",
+      },
+      {
+        foro: "Avisos",
+        asunto: "Cambio de sala",
+        autor: "Docente Prueba",
+        fecha: fecha(1781092800),
+        mensaje: "Nos vemos en la sala A-12.",
+      },
+    ]);
+  });
+
+  it("respeta el límite", async () => {
+    const { llamar } = await conectar(respuestas);
+    const { datos } = await llamar("avisos_curso", { curso_id: 101, limite: 1 });
+    expect(datos.map((d: any) => d.asunto)).toEqual(["Prueba reprogramada"]);
+  });
+
+  it("con solo_avisos=false mezcla todos los foros ordenados por fecha", async () => {
+    const { llamar } = await conectar(respuestas);
+    const { datos } = await llamar("avisos_curso", { curso_id: 101, solo_avisos: false });
+    expect(datos.map((d: any) => [d.foro, d.asunto])).toEqual([
+      ["Avisos", "Prueba reprogramada"],
+      ["Foro de consultas", "Duda tarea 1"],
+      ["Avisos", "Cambio de sala"],
+    ]);
+  });
+});
+
+describe("errores (AC2)", () => {
+  it("una excepción de Moodle da isError con texto legible y sin el token", async () => {
+    const { llamar } = await conectar({
+      core_webservice_get_site_info: excepcionMoodle("invalidtoken", "Token no válido"),
+    });
+    const r = await llamar("mi_perfil");
+    expect(r.isError).toBe(true);
+    expect(r.texto).toMatch(/^Error del campus virtual: /);
+    expect(r.texto).toContain("Token no válido");
+    expect(r.texto).not.toContain(TOKEN);
+  });
+
+  it("un error HTTP da isError", async () => {
+    const { llamar } = await conectar({ core_webservice_get_site_info: errorHttp(500) });
+    const r = await llamar("listar_cursos");
+    expect(r.isError).toBe(true);
+    expect(r.texto).toBe("Error del campus virtual: HTTP 500 al llamar core_webservice_get_site_info");
+  });
+
+  it("un timeout o fallo de red da isError sin romper la llamada", async () => {
+    const { llamar } = await conectar({
+      core_course_get_contents: () => {
+        throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+      },
+    });
+    const r = await llamar("contenido_curso", { curso_id: 101 });
+    expect(r.isError).toBe(true);
+    expect(r.texto).toMatch(/^Error del campus virtual: .*timeout/);
+    expect(r.texto).not.toContain(TOKEN);
+  });
+});

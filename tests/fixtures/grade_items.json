@@ -1,0 +1,32 @@
+{
+  "usergrades": [
+    {
+      "courseid": 101,
+      "userid": 1234,
+      "gradeitems": [
+        {
+          "itemname": "Control 1",
+          "itemtype": "mod",
+          "gradeformatted": "6,0",
+          "grademin": 1,
+          "grademax": 7,
+          "percentageformatted": "83,33 %",
+          "weightformatted": "20,00 %",
+          "feedback": "<p>Muy bien, revisa el &iacute;tem 3.</p>",
+          "gradedategraded": 1781092800
+        },
+        {
+          "itemname": null,
+          "itemtype": "course",
+          "gradeformatted": "",
+          "grademin": 1,
+          "grademax": 7,
+          "percentageformatted": "",
+          "weightformatted": "",
+          "feedback": "",
+          "gradedategraded": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+[
+  { "id": 1, "course": 101, "type": "news", "name": "Avisos" },
+  { "id": 2, "course": 101, "type": "general", "name": "Foro de consultas" }
+]

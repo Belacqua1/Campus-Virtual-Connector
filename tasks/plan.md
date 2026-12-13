@@ -49,15 +49,15 @@ T2–T3 y T4–T7 son independientes entre sí después de T1. Este plan los eje
 - [ ] Revisión con el autor
 
 ### Fase 2: Contrato
-- [ ] T4: Tests de `moodle.ts` y el helper `fetchFalso` (M)
-- [ ] T5: Decodificación de tildes y entidades en `textoPlano` (XS, con TDD)
-- [ ] T6: Tests de herramientas, parte 1: perfil, cursos, entregas, resumen de notas (M)
-- [ ] T7: Tests de herramientas, parte 2: tareas, notas, contenido, avisos y errores (M)
+- [x] T4: Tests de `moodle.ts` y el helper `fetchFalso` (M)
+- [x] T5: Decodificación de tildes y entidades en `textoPlano` (XS, con TDD)
+- [x] T6: Tests de herramientas, parte 1: perfil, cursos, entregas, resumen de notas (M)
+- [x] T7: Tests de herramientas, parte 2: tareas, notas, contenido, avisos y errores (M)
 
 ### Checkpoint 2: Contrato
-- [ ] AC1–AC7 tienen al menos un test cada uno
-- [ ] `tools/list` devuelve exactamente los 8 nombres actuales
-- [ ] `git diff` de `src/tools.ts` sin cambios en nombres ni campos
+- [x] AC1–AC7 tienen al menos un test cada uno
+- [x] `tools/list` devuelve exactamente los 8 nombres actuales
+- [x] `git diff` de `src/tools.ts` sin cambios en nombres ni campos
 - [ ] Revisión con el autor
 
 ### Fase 3: Distribución

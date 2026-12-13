@@ -1,0 +1,19 @@
+{
+  "discussions": [
+    {
+      "id": 71,
+      "name": "Prueba reprogramada",
+      "subject": "Prueba reprogramada",
+      "userfullname": "Docente Prueba",
+      "created": 1781438400,
+      "message": "<p>La prueba se mueve al jueves.</p>"
+    },
+    {
+      "id": 70,
+      "name": "Cambio de sala",
+      "userfullname": "Docente Prueba",
+      "created": 1781092800,
+      "message": "<p>Nos vemos en la sala A&#45;12.</p>"
+    }
+  ]
+}

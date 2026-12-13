@@ -1,0 +1,25 @@
+[
+  {
+    "id": 1,
+    "name": "General",
+    "visible": 1,
+    "summary": "<p>Bienvenidos al curso</p>",
+    "modules": [
+      { "id": 31, "name": "Avisos", "modname": "forum", "url": "https://moodle.test/mod/forum/view.php?id=31", "visible": 1 },
+      {
+        "id": 32,
+        "name": "Programa",
+        "modname": "resource",
+        "url": "https://moodle.test/mod/resource/view.php?id=32",
+        "visible": 1,
+        "contents": [
+          { "type": "file", "filename": "programa.pdf", "filesize": 204800 },
+          { "type": "url", "filename": "enlace" }
+        ]
+      },
+      { "id": 33, "name": "Material oculto", "modname": "resource", "url": "https://moodle.test/x", "visible": 0 }
+    ]
+  },
+  { "id": 2, "name": "Sección oculta", "visible": 0, "summary": "", "modules": [] },
+  { "id": 3, "name": "Unidad 1", "visible": 1, "summary": "", "modules": [] }
+]

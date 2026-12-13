@@ -1,0 +1,28 @@
+{
+  "courses": [
+    {
+      "id": 101,
+      "fullname": "Cálculo I",
+      "assignments": [
+        {
+          "id": 11,
+          "name": "Tarea 1",
+          "allowsubmissionsfromdate": 1780660800,
+          "duedate": 1781784000,
+          "cutoffdate": 0,
+          "intro": "<p>Resolver la gu&iacute;a de ejercicios.</p><p>Formato PDF.</p>",
+          "introattachments": [{ "filename": "guia.pdf", "filesize": 10240 }]
+        },
+        {
+          "id": 12,
+          "name": "Tarea 2",
+          "allowsubmissionsfromdate": 0,
+          "duedate": 1783252800,
+          "cutoffdate": 1783252800,
+          "intro": ""
+        }
+      ]
+    }
+  ],
+  "warnings": []
+}

@@ -69,13 +69,13 @@ Definición de terminado para cada tarea: `npm run typecheck && npm test` pasan,
 **Descripción:** crear un helper que reemplaza `fetch` y responde según el `wsfunction` con fixtures en JSON o con excepciones de Moodle, más los tests unitarios del cliente.
 
 **Criterios de aceptación:**
-- [ ] `aplanar` exportado y probado: arreglos (`a[0]`), objetos anidados (`a[b]`), booleanos (`1`/`0`), y omisión de `null`/`undefined`.
-- [ ] AC1: una función fuera de la lista lanza un error **sin** llamar a `fetch`.
-- [ ] Una excepción de Moodle da `MoodleError` con `code`; HTTP 500 da `MoodleError`; `getUserId` hace una sola llamada aunque se invoque dos veces.
-- [ ] AC5: `fecha(null)` y `fecha(0)` dan `null`, y un timestamp conocido da la fecha esperada (con espacios normalizados).
+- [x] `aplanar` exportado y probado: arreglos (`a[0]`), objetos anidados (`a[b]`), booleanos (`1`/`0`), y omisión de `null`/`undefined`.
+- [x] AC1: una función fuera de la lista lanza un error **sin** llamar a `fetch`.
+- [x] Una excepción de Moodle da `MoodleError` con `code`; HTTP 500 da `MoodleError`; `getUserId` hace una sola llamada aunque se invoque dos veces.
+- [x] AC5: `fecha(null)` y `fecha(0)` dan `null`, y un timestamp conocido da la fecha esperada (con espacios normalizados).
 
 **Verificación:**
-- [ ] `tests/moodle.test.ts` pasa
+- [x] `tests/moodle.test.ts` pasa
 
 **Dependencias:** T1
 **Archivos:** `src/moodle.ts` (solo el `export`), `tests/helpers/fetchFalso.ts`, `tests/moodle.test.ts`
@@ -85,12 +85,12 @@ Definición de terminado para cada tarea: `npm run typecheck && npm test` pasan,
 **Descripción:** escribir primero los tests que fallan con las entidades del AC6 y luego implementar la decodificación, sin dependencias nuevas.
 
 **Criterios de aceptación:**
-- [ ] `&aacute;&eacute;&iacute;&oacute;&uacute;&ntilde;&uuml;` (y sus mayúsculas), `&iquest;` y `&iexcl;` se decodifican.
-- [ ] Las entidades numéricas decimales (`&#243;`) y hexadecimales (`&#xF3;`) se decodifican.
-- [ ] Los casos que ya funcionaban (tags, `<br>`, `&nbsp;`, truncado con `…`) siguen pasando.
+- [x] `&aacute;&eacute;&iacute;&oacute;&uacute;&ntilde;&uuml;` (y sus mayúsculas), `&iquest;` y `&iexcl;` se decodifican.
+- [x] Las entidades numéricas decimales (`&#243;`) y hexadecimales (`&#xF3;`) se decodifican.
+- [x] Los casos que ya funcionaban (tags, `<br>`, `&nbsp;`, truncado con `…`) siguen pasando.
 
 **Verificación:**
-- [ ] Los tests nuevos fallan antes del cambio y pasan después
+- [x] Los tests nuevos fallan antes del cambio y pasan después
 
 **Dependencias:** T4
 **Archivos:** `src/moodle.ts`, `tests/moodle.test.ts`
@@ -100,12 +100,12 @@ Definición de terminado para cada tarea: `npm run typecheck && npm test` pasan,
 **Descripción:** armar el harness (`McpServer` más `Client` sobre `InMemoryTransport` y `fetchFalso`) y probar `mi_perfil`, `listar_cursos`, `proximas_entregas` y `resumen_notas`.
 
 **Criterios de aceptación:**
-- [ ] Cada herramienta devuelve exactamente los campos de la tabla del spec.
-- [ ] AC4: `listar_cursos` oculta los cursos invisibles y los terminados, y los muestra con `incluir_ocultos: true`.
-- [ ] `resumen_notas` cruza el nombre del curso y usa el ID cuando no hay nombre.
+- [x] Cada herramienta devuelve exactamente los campos de la tabla del spec.
+- [x] AC4: `listar_cursos` oculta los cursos invisibles y los terminados, y los muestra con `incluir_ocultos: true`.
+- [x] `resumen_notas` cruza el nombre del curso y usa el ID cuando no hay nombre.
 
 **Verificación:**
-- [ ] `tests/tools.test.ts` pasa
+- [x] `tests/tools.test.ts` pasa
 
 **Dependencias:** T4
 **Archivos:** `tests/tools.test.ts`, `tests/fixtures/*.json` (site_info, users_courses, action_events, course_grades)
@@ -115,20 +115,20 @@ Definición de terminado para cada tarea: `npm run typecheck && npm test` pasan,
 **Descripción:** probar `tareas_curso`, `notas_curso`, `contenido_curso`, `avisos_curso` y el camino de error común.
 
 **Criterios de aceptación:**
-- [ ] AC3: si el estado de entrega falla en una tarea, esa tarea aparece igual con `estado_entrega` y `estado_calificacion` en `null`.
-- [ ] AC4: `contenido_curso` oculta lo invisible; `avisos_curso` con `solo_avisos` lee solo los foros `news`, ordena del más reciente al más antiguo y respeta `limite`.
-- [ ] AC2: una excepción de Moodle da `isError: true`, el texto empieza con `Error del campus virtual:` y no contiene el token.
+- [x] AC3: si el estado de entrega falla en una tarea, esa tarea aparece igual con `estado_entrega` y `estado_calificacion` en `null`.
+- [x] AC4: `contenido_curso` oculta lo invisible; `avisos_curso` con `solo_avisos` lee solo los foros `news`, ordena del más reciente al más antiguo y respeta `limite`.
+- [x] AC2: una excepción de Moodle da `isError: true`, el texto empieza con `Error del campus virtual:` y no contiene el token.
 
 **Verificación:**
-- [ ] `tests/tools.test.ts` pasa
+- [x] `tests/tools.test.ts` pasa
 
 **Dependencias:** T6
 **Archivos:** `tests/tools.test.ts`, `tests/fixtures/*.json` (assignments, submission_status, grade_items, course_contents, forums, discussions)
 **Tamaño:** M
 
 ## Checkpoint 2: Contrato
-- [ ] AC1–AC7 con al menos un test cada uno
-- [ ] Nombres y campos de `src/tools.ts` sin cambios
+- [x] AC1–AC7 con al menos un test cada uno
+- [x] Nombres y campos de `src/tools.ts` sin cambios
 - [ ] Revisión con el autor
 
 ---
