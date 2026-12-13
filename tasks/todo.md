@@ -139,8 +139,8 @@ Definición de terminado para cada tarea: `npm run typecheck && npm test` pasan,
 **Descripción:** crear el Blueprint de AC9, verificado contra la documentación oficial vigente de Render.
 
 **Criterios de aceptación:**
-- [ ] Web service Node, plan gratis, build `npm ci && npm run build`, start `npm start`, `healthCheckPath: /`.
-- [ ] `MOODLE_URL` fijo; `CONNECTOR_SECRET` con `generateValue: true` (y longitud ≥ 32 verificada en la documentación); `MOODLE_TOKEN` con `sync: false`.
+- [x] Web service Node, plan gratis, build `npm ci && npm run build`, start `npm start`, `healthCheckPath: /`.
+- [x] `MOODLE_URL` fijo; `CONNECTOR_SECRET` con `generateValue: true` (y longitud ≥ 32 verificada en la documentación); `MOODLE_TOKEN` con `sync: false`.
 
 **Verificación:**
 - [ ] Manual en el Checkpoint 3: Render → New → Blueprint con el repo privado crea el servicio y pide el token
@@ -153,9 +153,9 @@ Definición de terminado para cada tarea: `npm run typecheck && npm test` pasan,
 **Descripción:** reescribir el README para estudiantes UCN que no son desarrolladores, con todo lo que pide el criterio de éxito 5.
 
 **Criterios de aceptación:**
-- [ ] AC8: guía para obtener el token solo con Chrome (cuenta @alumnos.ucn.cl → `launch.php` → consola → `atob(...).split(":::")[1]`), y la alternativa con Node.
-- [ ] La tabla de opciones de despliegue (Render oficial con botón y la ruta New → Blueprint para el repo privado; Railway, Fly y Cloud Run con la guía genérica), con las condiciones de los planes verificadas en la fecha de escritura.
-- [ ] Una sección de seguridad y normas: el token equivale a la sesión; la URL lleva el secreto; cómo revocar el token; no se encontró una norma pública de la UCN; consultar a UCN Virtual; nunca compartir el token.
+- [x] AC8: guía para obtener el token solo con Chrome (cuenta @alumnos.ucn.cl → `launch.php` → consola → `atob(...).split(":::")[1]`), y la alternativa con Node.
+- [x] La tabla de opciones de despliegue (Render oficial con botón y la ruta New → Blueprint para el repo privado; Railway, Fly y Cloud Run con la guía genérica), con las condiciones de los planes verificadas en la fecha de escritura.
+- [x] Una sección de seguridad y normas: el token equivale a la sesión; la URL lleva el secreto; cómo revocar el token; no se encontró una norma pública de la UCN; consultar a UCN Virtual; nunca compartir el token.
 
 **Verificación:**
 - [ ] Revisión manual del autor siguiendo el README tal como está escrito
@@ -168,17 +168,17 @@ Definición de terminado para cada tarea: `npm run typecheck && npm test` pasan,
 **Descripción:** alinear los mensajes de `scripts/token.ts` con el README: @alumnos.ucn.cl, sin la mención a Microsoft y con referencia al método del navegador.
 
 **Criterios de aceptación:**
-- [ ] `npm run token` sin argumentos muestra el uso; `sso` muestra los pasos coherentes con el README.
-- [ ] Los comandos y su comportamiento no cambian.
+- [x] `npm run token` sin argumentos muestra el uso; `sso` muestra los pasos coherentes con el README.
+- [x] Los comandos y su comportamiento no cambian.
 
 **Verificación:**
-- [ ] Manual: `npm run token -- sso` y `npm run token -- decodificar "<url de ejemplo>"`
+- [x] Manual: `npm run token -- sso` y `npm run token -- decodificar "<url de ejemplo>"`
 
 **Dependencias:** T9
 **Archivos:** `scripts/token.ts`
 **Tamaño:** XS
 
 ## Checkpoint 3: Completo
-- [ ] Criterios de éxito 1, 2, 3 y 5 cumplidos
+- [x] Criterios de éxito 1, 2, 3 y 5 cumplidos (1 verificado en clon limpio sin .env)
 - [ ] El autor da el OK para el push → despliega con Blueprint → agrega el conector en claude.ai → `listar_cursos` devuelve sus cursos
 - [ ] Criterio 4 (estudiante nuevo) registrado como pendiente hasta que el repo sea público

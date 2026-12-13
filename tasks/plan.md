@@ -61,12 +61,12 @@ T2–T3 y T4–T7 son independientes entre sí después de T1. Este plan los eje
 - [ ] Revisión con el autor
 
 ### Fase 3: Distribución
-- [ ] T8: Blueprint `render.yaml` (XS)
-- [ ] T9: README nuevo en español (M)
-- [ ] T10: Textos del CLI de token coherentes con el README (XS)
+- [x] T8: Blueprint `render.yaml` (XS)
+- [x] T9: README nuevo en español (M)
+- [x] T10: Textos del CLI de token coherentes con el README (XS)
 
 ### Checkpoint 3: Completo
-- [ ] Criterios de éxito 1, 2, 3 y 5 del spec cumplidos
+- [x] Criterios de éxito 1, 2, 3 y 5 del spec cumplidos
 - [ ] Prueba manual del autor: push al repo privado (con su OK) → Render New → Blueprint → token → conector en claude.ai → `listar_cursos` devuelve sus cursos
 - [ ] Criterio 4 (estudiante nuevo) pendiente hasta que el repo sea público
 

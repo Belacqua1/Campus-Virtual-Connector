@@ -1,6 +1,6 @@
 // Utilidades para obtener y probar tu token del Campus Virtual UCN.
 //   npm run token -- login                 → usuario + contraseña (solo si el campus permite login manual)
-//   npm run token -- sso                   → muestra el enlace para obtenerlo si entras con Microsoft/Google
+//   npm run token -- sso                   → pasos para obtenerlo si entras con Google (@alumnos.ucn.cl)
 //   npm run token -- decodificar "<url>"   → extrae el token de la URL moodlemobile://token=...
 //   npm run token -- probar                → verifica el token de MOODLE_TOKEN y qué funciones permite
 import { createInterface } from "node:readline/promises";
@@ -23,14 +23,14 @@ async function login() {
     console.log(`\nMOODLE_TOKEN=${data.token}\n`);
   } else {
     console.error("\nNo se obtuvo token:", data.error ?? data);
-    console.error("Si entras con cuenta institucional (Microsoft/Google), usa:  npm run token -- sso");
+    console.error("Si entras con tu cuenta Google @alumnos.ucn.cl, usa:  npm run token -- sso");
   }
 }
 
 function sso() {
   const passport = Math.floor(Math.random() * 1e9);
   console.log(`
-1. En Chrome, inicia sesión en ${BASE} con "Acceso Estudiantes" (tu cuenta Google @ucn.cl).
+1. En Chrome, inicia sesión en ${BASE} con tu cuenta Google @alumnos.ucn.cl.
 2. Abre las herramientas de desarrollador (F12) → pestaña Consola (Console).
 3. En la misma pestaña, pega en la barra de direcciones y abre:
 
@@ -39,6 +39,8 @@ function sso() {
 4. En la consola aparecerá un error rojo: Failed to launch 'moodlemobile://token=...'
    Copia todo lo que va entre comillas (o búscalo en la pestaña Red/Network → launch.php → encabezado Location).
 5. Ejecuta:  npm run token -- decodificar "moodlemobile://token=..."
+   (o, sin Node, en la misma consola:  atob("<lo que va después de token=>").split(":::")[1])
+   El token final tiene 32 caracteres (0-9, a-f). Si pegas el texto codificado, el campus dirá "Ficha (token) no válida".
 `);
 }
 
