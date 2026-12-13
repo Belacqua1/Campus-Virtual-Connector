@@ -2,7 +2,7 @@
 
 Status: aprobado (2026-12-13)
 
-Repositorio: https://github.com/Belacqua1/Campus-Virtual-Connector (privado por ahora, para pruebas personales)
+Repositorio: https://github.com/Belacqua1/Campus-Virtual-Connector 
 
 ## Objetivo
 
