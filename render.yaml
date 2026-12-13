@@ -1,0 +1,20 @@
+# Blueprint de Render: crea tu propia instancia del conector en el plan gratis.
+# Render → New → Blueprint → elige tu copia de este repositorio.
+# Especificación: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: campus-virtual-ucn
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: MOODLE_URL
+        value: https://campusvirtual.ucn.cl
+      # Render genera un valor aleatorio de 256 bits (≈44 caracteres). Va al final de la URL del conector.
+      - key: CONNECTOR_SECRET
+        generateValue: true
+      # Render te lo pide al crear el servicio: pega tu token decodificado (32 letras y números).
+      - key: MOODLE_TOKEN
+        sync: false
