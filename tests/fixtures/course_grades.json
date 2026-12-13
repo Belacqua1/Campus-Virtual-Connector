@@ -1,0 +1,7 @@
+{
+  "grades": [
+    { "courseid": 101, "grade": "5,5", "rawgrade": "5.5" },
+    { "courseid": 999, "grade": "-", "rawgrade": null }
+  ],
+  "warnings": []
+}

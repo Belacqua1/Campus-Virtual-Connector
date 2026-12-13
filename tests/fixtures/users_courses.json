@@ -1,0 +1,38 @@
+[
+  {
+    "id": 101,
+    "fullname": "Cálculo I",
+    "shortname": "MAT-101",
+    "visible": 1,
+    "progress": 45.6,
+    "lastaccess": 1781438400,
+    "enddate": 1790164800
+  },
+  {
+    "id": 102,
+    "fullname": "Curso oculto",
+    "shortname": "OCU-102",
+    "visible": 0,
+    "progress": 0,
+    "lastaccess": 0,
+    "enddate": 1790164800
+  },
+  {
+    "id": 103,
+    "fullname": "Curso terminado",
+    "shortname": "FIN-103",
+    "visible": 1,
+    "progress": 100,
+    "lastaccess": 1772884800,
+    "enddate": 1780660800
+  },
+  {
+    "id": 104,
+    "fullname": "Programación",
+    "shortname": "INF-104",
+    "visible": 1,
+    "progress": null,
+    "lastaccess": 0,
+    "enddate": 0
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "events": [
+    {
+      "name": "Tarea 1 vence",
+      "activityname": "Tarea 1",
+      "modulename": "assign",
+      "course": { "id": 101, "fullname": "Cálculo I" },
+      "timesort": 1781784000,
+      "action": { "name": "Agregar entrega" },
+      "overdue": false,
+      "url": "https://moodle.test/mod/assign/view.php?id=11"
+    },
+    {
+      "name": "Control 2 cierra",
+      "modulename": "quiz",
+      "course": { "id": 104, "fullname": "Programación" },
+      "timesort": 1782129600,
+      "url": "https://moodle.test/mod/quiz/view.php?id=21"
+    }
+  ],
+  "firstid": 1,
+  "lastid": 2
+}
