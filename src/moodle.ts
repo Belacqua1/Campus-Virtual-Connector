@@ -22,7 +22,7 @@ export class MoodleError extends Error {
 }
 
 // Moodle espera arrays y objetos "aplanados": courseids[0]=1&courseids[1]=2
-function aplanar(params: Record<string, unknown>, prefijo = "", out = new URLSearchParams()) {
+export function aplanar(params: Record<string, unknown>, prefijo = "", out = new URLSearchParams()) {
   for (const [k, v] of Object.entries(params)) {
     if (v === undefined || v === null) continue;
     const clave = prefijo ? `${prefijo}[${k}]` : k;
@@ -78,17 +78,28 @@ export function fecha(unix?: number | null): string | null {
   return fmtFecha.format(new Date(unix * 1000));
 }
 
+const ENTIDADES: Record<string, string> = {
+  nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'",
+  aacute: "á", eacute: "é", iacute: "í", oacute: "ó", uacute: "ú", ntilde: "ñ", uuml: "ü",
+  Aacute: "Á", Eacute: "É", Iacute: "Í", Oacute: "Ó", Uacute: "Ú", Ntilde: "Ñ", Uuml: "Ü",
+  iquest: "¿", iexcl: "¡", ordf: "ª", ordm: "º", deg: "°", laquo: "«", raquo: "»",
+  ndash: "–", mdash: "—", hellip: "…", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", bull: "•",
+};
+
+// Una sola pasada: "&amp;aacute;" queda como "&aacute;" y no se decodifica dos veces.
+function decodificarEntidades(s: string): string {
+  return s.replace(/&(#[xX][0-9a-fA-F]+|#\d+|[a-zA-Z]+);/g, (original, ent: string) => {
+    if (ent[0] !== "#") return ENTIDADES[ent] ?? original;
+    const cp = ent[1] === "x" || ent[1] === "X" ? parseInt(ent.slice(2), 16) : parseInt(ent.slice(1), 10);
+    return cp <= 0x10ffff ? String.fromCodePoint(cp) : original;
+  });
+}
+
 export function textoPlano(html?: string | null, max = 2000): string {
   if (!html) return "";
-  const t = html
-    .replace(/<(br|\/p|\/div|\/li|\/h\d)[^>]*>/gi, "\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
+  const t = decodificarEntidades(
+    html.replace(/<(br|\/p|\/div|\/li|\/h\d)[^>]*>/gi, "\n").replace(/<[^>]+>/g, ""),
+  )
     .replace(/\n{3,}/g, "\n\n")
     .trim();
   return t.length > max ? t.slice(0, max) + "…" : t;
