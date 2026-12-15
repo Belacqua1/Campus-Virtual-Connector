@@ -53,12 +53,12 @@ describe("MoodleClient.call", () => {
   });
 
   it("convierte una excepción de Moodle en MoodleError con errorcode", async () => {
-    instalarFetchFalso({ core_webservice_get_site_info: excepcionMoodle("invalidtoken", "Token no válido") });
+    instalarFetchFalso({ core_webservice_get_site_info: excepcionMoodle("nopermissions", "Sin permiso") });
     const moodle = new MoodleClient("https://moodle.test", TOKEN);
     const err = await moodle.call("core_webservice_get_site_info").catch((e) => e);
     expect(err).toBeInstanceOf(MoodleError);
-    expect(err.code).toBe("invalidtoken");
-    expect(err.message).toContain("Token no válido");
+    expect(err.code).toBe("nopermissions");
+    expect(err.message).toContain("Sin permiso");
     expect(err.message).not.toContain(TOKEN);
   });
 
@@ -191,5 +191,19 @@ describe("MoodleClient.descargar (AC11, AC14)", () => {
     const moodle = new MoodleClient("https://moodle.test", TOKEN);
     await expect(moodle.descargar(URL_OK)).rejects.toThrow(MSG_TOKEN_INVALIDO);
     await expect(moodle.call("core_webservice_get_site_info")).rejects.toThrow(MSG_TOKEN_INVALIDO);
+  });
+
+  it("la primera llamada tras vencer (accessexception con token expired) también da el mensaje de token vencido", async () => {
+    instalarFetchFalso({
+      core_webservice_get_site_info: {
+        ...excepcionMoodle("accessexception", "Excepción al control de acceso"),
+        debuginfo: "Invalid token - token expired - check validuntil time for the token",
+      },
+      core_enrol_get_users_courses: excepcionMoodle("accessexception", "Excepción al control de acceso"),
+    });
+    const moodle = new MoodleClient("https://moodle.test", TOKEN);
+    await expect(moodle.call("core_webservice_get_site_info")).rejects.toThrow(MSG_TOKEN_INVALIDO);
+    // Otra accessexception (sin "token expired") no se confunde con un token vencido.
+    await expect(moodle.call("core_enrol_get_users_courses")).rejects.toThrow("Excepción al control de acceso");
   });
 });

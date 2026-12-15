@@ -38,7 +38,11 @@ export const MSG_TOKEN_INVALIDO =
 export const MAX_DESCARGA_BYTES = 25 * 1024 * 1024;
 
 function errorDeMoodle(contexto: string, data: any): MoodleError {
-  if (data.errorcode === "invalidtoken") return new MoodleError(MSG_TOKEN_INVALIDO, data.errorcode);
+  // Token borrado o inexistente: "invalidtoken". La primera llamada tras vencer (validuntil) da en cambio
+  // "accessexception" y Moodle borra el token; el detalle "token expired" solo viene en debuginfo/message.
+  const vencido =
+    data.errorcode === "accessexception" && /token expired/i.test(`${data.debuginfo ?? ""} ${data.message ?? ""}`);
+  if (data.errorcode === "invalidtoken" || vencido) return new MoodleError(MSG_TOKEN_INVALIDO, data.errorcode);
   return new MoodleError(`${contexto}: ${data.message ?? data.error ?? data.errorcode}`, data.errorcode);
 }
 

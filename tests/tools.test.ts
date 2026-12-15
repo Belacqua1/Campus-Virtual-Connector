@@ -393,12 +393,12 @@ describe("avisos_curso", () => {
 describe("errores (AC2)", () => {
   it("una excepción de Moodle da isError con texto legible y sin el token", async () => {
     const { llamar } = await conectar({
-      core_webservice_get_site_info: excepcionMoodle("invalidtoken", "Token no válido"),
+      core_webservice_get_site_info: excepcionMoodle("nopermissions", "Sin permiso"),
     });
     const r = await llamar("mi_perfil");
     expect(r.isError).toBe(true);
     expect(r.texto).toMatch(/^Error del campus virtual: /);
-    expect(r.texto).toContain("Token no válido");
+    expect(r.texto).toContain("Sin permiso");
     expect(r.texto).not.toContain(TOKEN);
   });
 

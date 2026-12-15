@@ -55,7 +55,7 @@ Funciones Moodle: `core_course_get_contents` (ya permitida) para ubicar el archi
   - Cualquier otro tipo (Word, PowerPoint, imágenes, zip): error claro que dice que por ahora solo se leen PDF y texto.
   - Un PDF sin texto: `texto` vacío y `aviso` explicando que probablemente es escaneado.
 - **AC13 Paginación por caracteres.** `texto` es `completo.slice(desde, desde + max_caracteres)`, sin agregar `…`. `quedan` permite pedir el siguiente tramo con `desde = hasta`. Si `desde` pasa del final, `texto` es `""` y `quedan` es 0.
-- **AC14 Token vencido o revocado.** Cuando Moodle responde con `errorcode` `invalidtoken` (en una llamada o en una descarga), el mensaje es: `El token del campus ya no es válido (venció o se restableció). Saca uno nuevo (README, Paso 1) y actualiza MOODLE_TOKEN.` Nunca incluye el token. Sigue pasando por `Error del campus virtual:` (AC2).
+- **AC14 Token vencido o revocado.** Cuando Moodle responde con `errorcode` `invalidtoken`, o con `accessexception` cuyo detalle dice `token expired` (la primera llamada después de vencer), en una llamada o en una descarga, el mensaje es: `El token del campus ya no es válido (venció o se restableció). Saca uno nuevo (README, Paso 1) y actualiza MOODLE_TOKEN.` Nunca incluye el token. Sigue pasando por `Error del campus virtual:` (AC2).
 
 AC1–AC9 siguen igual. AC1 se amplía: además de la lista de funciones, las descargas quedan limitadas por AC11. `leer_archivo` lleva `readOnlyHint: true`.
 
@@ -66,6 +66,8 @@ Revisado en el código de Moodle 4.5 (`MOODLE_405_STABLE`), que es la versión d
 - El token que entrega `launch.php` para `moodle_mobile_app` es **permanente** y no queda atado a la sesión web ni a la de Google (`sid = null` en `core_external\util::generate_token_for_current_user`). Cerrar o volver a abrir sesión con Google **no** lo invalida, y pedirlo otra vez devuelve el mismo token mientras siga vigente.
 - Vence en `validuntil = creación + $CFG->tokenduration`. El valor por defecto es 12 semanas, pero el administrador del campus lo puede cambiar.
 - También se borra si el estudiante lo restablece en **Preferencias → Claves de seguridad**, si cambia su contraseña del campus (cuando el sitio tiene activada esa opción) o si se elimina la cuenta.
+
+Cuando vence, la primera llamada responde `accessexception` ("Excepción al control de acceso") y Moodle borra el token; desde ahí, cada llamada responde `invalidtoken` ("Ficha (token) no válida"). Un error de "token vencido" o "no válido" solo puede venir de Moodle rechazando el token: el servicio dormido de Render no lo produce. Por eso el conector actual (en `main`) no distingue estos casos y el mensaje que llega a Claude es el texto crudo de Moodle.
 
 Para saber cuál es el caso, la página **Preferencias → Claves de seguridad** muestra la columna "Válido hasta" del token. Con AC14, el conector dirá explícitamente cuando el problema es el token.
 

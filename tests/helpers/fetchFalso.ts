@@ -40,7 +40,7 @@ export function instalarFetchFalso(respuestas: Record<string, Respuesta>) {
     }
     if (data && typeof data === "object" && "__archivo" in data) {
       const a = data as { __archivo: Uint8Array; tipo: string };
-      return new Response(a.__archivo, { status: 200, headers: { "Content-Type": a.tipo } });
+      return new Response(new Uint8Array(a.__archivo), { status: 200, headers: { "Content-Type": a.tipo } });
     }
     return new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json" } });
   });
