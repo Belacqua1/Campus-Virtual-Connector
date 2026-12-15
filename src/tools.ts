@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { MoodleClient, fecha, textoPlano } from "./moodle.js";
+import { MAX_DESCARGA_BYTES, MoodleClient, fecha, textoPlano } from "./moodle.js";
+import { extraerTexto } from "./archivos.js";
 
 const soloLectura = { readOnlyHint: true, openWorldHint: true } as const;
 
@@ -210,6 +211,87 @@ export function registrarHerramientas(server: McpServer, moodle: MoodleClient) {
             })),
         }));
     }),
+  );
+
+  server.registerTool(
+    "leer_archivo",
+    {
+      title: "Leer archivo del curso",
+      description:
+        "Descarga un archivo del material de un curso (PDF o texto) y devuelve su texto. Usa el nombre de archivo " +
+        "que entrega contenido_curso. Si el texto es largo, viene por tramos: pide el siguiente con desde = hasta.",
+      inputSchema: {
+        curso_id: idCurso,
+        archivo: z.string().min(1).describe("Nombre del archivo, tal como aparece en contenido_curso (ej. programa.pdf)"),
+        elemento: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("Nombre del elemento que contiene el archivo; solo si hay dos archivos con el mismo nombre"),
+        desde: z.number().int().min(0).default(0).describe("Carácter desde el que se devuelve el texto"),
+        max_caracteres: z.number().int().min(1000).max(50000).default(20000).describe("Máximo de caracteres a devolver"),
+      },
+      annotations: soloLectura,
+    },
+    seguro(
+      async ({
+        curso_id,
+        archivo,
+        elemento,
+        desde,
+        max_caracteres,
+      }: {
+        curso_id: number;
+        archivo: string;
+        elemento?: string;
+        desde: number;
+        max_caracteres: number;
+      }) => {
+        const secciones: any[] = await moodle.call("core_course_get_contents", { courseid: curso_id });
+        const candidatos = secciones
+          .filter((s) => s.visible !== 0)
+          .flatMap((s) => (s.modules ?? []).filter((m: any) => m.visible !== 0))
+          .flatMap((m: any) =>
+            (m.contents ?? []).filter((c: any) => c.type === "file").map((c: any) => ({ modulo: m, archivo: c })),
+          )
+          .filter((x: any) => !elemento || x.modulo.name?.toLowerCase() === elemento.toLowerCase());
+
+        let coincidencias = candidatos.filter((x: any) => x.archivo.filename === archivo);
+        if (coincidencias.length === 0) {
+          coincidencias = candidatos.filter((x: any) => x.archivo.filename?.toLowerCase() === archivo.toLowerCase());
+        }
+        if (coincidencias.length === 0) {
+          throw new Error(`No encontré el archivo "${archivo}" en el curso ${curso_id}. Revisa los nombres con contenido_curso.`);
+        }
+        if (coincidencias.length > 1) {
+          const lista = coincidencias.map((x: any) => `"${x.modulo.name}"`).join(", ");
+          throw new Error(`Hay varios archivos "${archivo}" (en ${lista}). Indica cuál con el parámetro elemento.`);
+        }
+
+        const { modulo, archivo: info } = coincidencias[0];
+        if ((info.filesize ?? 0) > MAX_DESCARGA_BYTES) {
+          throw new Error("El archivo es demasiado grande para leerlo (máximo 25 MB)");
+        }
+        const descarga = await moodle.descargar(info.fileurl);
+        const extraido = await extraerTexto(descarga.bytes, info.filename, info.mimetype ?? descarga.tipo);
+
+        const total = extraido.texto.length;
+        const inicio = Math.min(desde, total);
+        const fin = Math.min(inicio + max_caracteres, total);
+        return {
+          archivo: info.filename,
+          elemento: modulo.name,
+          tipo: extraido.tipo,
+          paginas: extraido.paginas,
+          caracteres_totales: total,
+          desde: inicio,
+          hasta: fin,
+          quedan: total - fin,
+          texto: extraido.texto.slice(inicio, fin),
+          aviso: extraido.aviso,
+        };
+      },
+    ),
   );
 
   server.registerTool(

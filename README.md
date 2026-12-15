@@ -2,7 +2,7 @@
 
 Conecta Claude con **tu** Campus Virtual UCN (Moodle) para preguntarle cosas como *"¿qué tengo que entregar esta semana?"*, *"¿cómo voy en Cálculo?"* o *"¿hay avisos nuevos en Programación?"*.
 
-Es **de solo lectura**: puede leer tus cursos, tareas, notas, material y avisos, pero **no puede** entregar tareas, escribir en foros ni cambiar nada. Usa la API oficial de Moodle, la misma que usa la app móvil del campus.
+Es **de solo lectura**: puede leer tus cursos, tareas, notas, material (incluido el texto de los PDF) y avisos, pero **no puede** entregar tareas, escribir en foros ni cambiar nada. Usa la API oficial de Moodle, la misma que usa la app móvil del campus.
 
 Cada estudiante usa **su propia copia**, con **su propio token**. Nadie más ve tus datos ni tu token.
 
@@ -17,6 +17,7 @@ Cada estudiante usa **su propia copia**, con **su propio token**. Nadie más ve 
 | `notas_curso` | Notas por ítem con retroalimentación del docente |
 | `resumen_notas` | Nota total actual de cada curso |
 | `contenido_curso` | Secciones, actividades y archivos de material |
+| `leer_archivo` | Descarga un PDF o archivo de texto del material y devuelve su texto |
 | `avisos_curso` | Últimos avisos del foro de novedades (o de todos los foros) |
 
 ## Qué necesitas
@@ -33,6 +34,8 @@ Son unos 15 minutos. No necesitas instalar nada en tu computador.
 ## Paso 1: Obtén tu token del campus
 
 El token es una llave que le permite al conector leer tu campus **como si fueras tú**. Trátalo como una contraseña.
+
+El token **no depende de tu sesión de Google**: dura hasta la fecha "Válido hasta" que ves en **Preferencias → Claves de seguridad** (en Moodle, 12 semanas por defecto, aunque el campus puede cambiarlo), o hasta que lo restablezcas.
 
 1. En Chrome, entra a https://campusvirtual.ucn.cl con tu cuenta **@alumnos.ucn.cl**.
 2. Presiona **F12** y abre la pestaña **Console** (Consola).
@@ -138,8 +141,10 @@ Luego prueba con algo como: *"¿Qué cursos tengo en el campus?"* o *"¿Qué ent
 
 | Síntoma | Causa y solución |
 |---|---|
+| **"El token del campus ya no es válido"** | El token venció o se restableció. En el campus, entra a tu perfil → **Preferencias → Claves de seguridad** y mira la columna **Válido hasta**. Saca uno nuevo (Paso 1) y actualiza `MOODLE_TOKEN` en Render. Cerrar o volver a abrir sesión con Google **no** lo invalida. |
 | **"Ficha (token) no válida"** | Lo más común: pegaste el texto codificado y no el token. Repite el **paso 5** del Paso 1: el token debe tener 32 caracteres. También ocurre si restableciste el token o cambiaste tu contraseña; en ese caso, saca uno nuevo. |
-| La primera pregunta falla o tarda mucho | El plan gratis de Render estaba dormido. Espera ~1 minuto y vuelve a intentar. |
+| La primera pregunta falla o tarda mucho, sobre todo tras horas sin uso | El plan gratis de Render estaba dormido. Espera ~1 minuto y vuelve a intentar. Si el error no habla del token, el token sigue bien. |
+| `leer_archivo` dice que el PDF no tiene texto | El PDF es escaneado (son imágenes). El conector todavía no hace OCR. |
 | Claude no puede conectarse | Revisa que la URL termine en `/mcp/<CONNECTOR_SECRET>`, con el secreto completo. Si abres `https://<tu-servicio>.onrender.com/` y no dice `ok`, el servicio no está corriendo: mira los logs en Render. |
 | Una herramienta dice que una función no está disponible | El campus no habilitó esa función. Las demás herramientas siguen funcionando. Puedes comprobarlo con `npm run token -- probar` (ver más abajo). |
 
@@ -191,10 +196,11 @@ src/config.ts    → lectura y validación de variables de entorno
 src/app.ts       → app Express: rutas y chequeo del secreto
 src/server.ts    → punto de entrada
 src/moodle.ts    → cliente Moodle de solo lectura y formateadores
-src/tools.ts     → las 8 herramientas MCP
+src/archivos.ts  → extracción de texto de PDF y archivos de texto (leer_archivo)
+src/tools.ts     → las 9 herramientas MCP
 scripts/token.ts → CLI del token
 tests/           → tests y fixtures sintéticos (sin datos reales)
 render.yaml      → Blueprint de Render
 ```
 
-El diseño, los criterios de aceptación y los límites del proyecto están en [SPEC.md](SPEC.md).
+El diseño, los criterios de aceptación y los límites del proyecto están en [SPEC.md](SPEC.md). Los cambios posteriores están en [SPEC-leer-archivo.md](SPEC-leer-archivo.md).
