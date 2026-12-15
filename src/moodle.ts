@@ -32,11 +32,84 @@ export function aplanar(params: Record<string, unknown>, prefijo = "", out = new
   return out;
 }
 
+export const MSG_TOKEN_INVALIDO =
+  "El token del campus ya no es válido (venció o se restableció). Saca uno nuevo (README, Paso 1) y actualiza MOODLE_TOKEN.";
+
+export const MAX_DESCARGA_BYTES = 25 * 1024 * 1024;
+
+function errorDeMoodle(contexto: string, data: any): MoodleError {
+  if (data.errorcode === "invalidtoken") return new MoodleError(MSG_TOKEN_INVALIDO, data.errorcode);
+  return new MoodleError(`${contexto}: ${data.message ?? data.error ?? data.errorcode}`, data.errorcode);
+}
+
+export interface Descarga {
+  bytes: Uint8Array;
+  tipo: string | null;
+}
+
 export class MoodleClient {
   private userId?: number;
 
   constructor(private baseUrl: string, private token: string) {
     this.baseUrl = baseUrl.replace(/\/+$/, "");
+  }
+
+  /**
+   * Descarga un archivo de material. Solo acepta URLs de webservice/pluginfile.php del mismo campus,
+   * para que el token nunca viaje a otro sitio. Los errores nunca incluyen la URL (lleva el token).
+   */
+  async descargar(fileurl: string, maxBytes = MAX_DESCARGA_BYTES): Promise<Descarga> {
+    let url: URL;
+    try {
+      url = new URL(fileurl);
+    } catch {
+      throw new MoodleError("URL de archivo inválida");
+    }
+    if (url.origin !== new URL(this.baseUrl).origin || !url.pathname.startsWith("/webservice/pluginfile.php/")) {
+      throw new MoodleError("Solo se pueden descargar archivos del propio campus");
+    }
+    url.searchParams.set("token", this.token);
+    const res = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+    if (!res.ok) throw new MoodleError(`HTTP ${res.status} al descargar el archivo`);
+    const tipo = res.headers.get("content-type");
+    const largo = Number(res.headers.get("content-length") ?? 0);
+    if (largo > maxBytes) throw new MoodleError("El archivo es demasiado grande para leerlo (máximo 25 MB)");
+
+    const partes: Uint8Array[] = [];
+    let total = 0;
+    if (res.body) {
+      const lector = res.body.getReader();
+      for (;;) {
+        const { done, value } = await lector.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > maxBytes) {
+          await lector.cancel();
+          throw new MoodleError("El archivo es demasiado grande para leerlo (máximo 25 MB)");
+        }
+        partes.push(value);
+      }
+    }
+    const bytes = new Uint8Array(total);
+    let pos = 0;
+    for (const p of partes) {
+      bytes.set(p, pos);
+      pos += p.byteLength;
+    }
+
+    // Ante un error (token inválido, sin permiso), pluginfile.php responde con un JSON en vez del archivo.
+    if (tipo?.includes("application/json")) {
+      let data: any;
+      try {
+        data = JSON.parse(new TextDecoder().decode(bytes));
+      } catch {
+        data = undefined;
+      }
+      if (data && typeof data === "object" && ("errorcode" in data || "exception" in data || "error" in data)) {
+        throw errorDeMoodle("Descarga", data);
+      }
+    }
+    return { bytes, tipo };
   }
 
   async call<T = any>(fn: FuncionMoodle, params: Record<string, unknown> = {}): Promise<T> {
@@ -51,7 +124,7 @@ export class MoodleClient {
     if (!res.ok) throw new MoodleError(`HTTP ${res.status} al llamar ${fn}`);
     const data: any = await res.json();
     if (data && typeof data === "object" && "exception" in data) {
-      throw new MoodleError(`${fn}: ${data.message ?? data.errorcode}`, data.errorcode);
+      throw errorDeMoodle(fn, data);
     }
     return data as T;
   }

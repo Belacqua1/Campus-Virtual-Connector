@@ -182,3 +182,32 @@ Definición de terminado para cada tarea: `npm run typecheck && npm test` pasan,
 - [x] Criterios de éxito 1, 2, 3 y 5 cumplidos (1 verificado en clon limpio sin .env)
 - [ ] El autor da el OK para el push → despliega con Blueprint → agrega el conector en claude.ai → `listar_cursos` devuelve sus cursos
 - [ ] Criterio 4 (estudiante nuevo) registrado como pendiente hasta que el repo sea público
+
+---
+
+## Delta: `leer_archivo` y token vencido
+
+Spec: [SPEC-leer-archivo.md](../SPEC-leer-archivo.md)
+
+### T-A1: `MoodleClient.descargar` acotado y mensaje de token vencido
+- [x] Solo `<MOODLE_URL>/webservice/pluginfile.php/`, rechazado antes de `fetch` (AC11).
+- [x] Token como parámetro `token`, límite de 25 MB, timeout 60 s, JSON de error → `MoodleError`.
+- [x] `invalidtoken` da el mensaje de AC14 en llamadas y descargas, sin el token.
+- [ ] `npm run typecheck && npm test` pasan (pendiente: instalar dependencias).
+
+**Archivos:** `src/moodle.ts`, `tests/moodle.test.ts`, `tests/helpers/fetchFalso.ts`
+
+### T-A2: herramienta `leer_archivo`
+- [x] Ubica el archivo entre módulos visibles; pide `elemento` si el nombre se repite (AC10).
+- [x] PDF con `unpdf`, página por página; texto UTF-8; otros tipos con error claro (AC12).
+- [x] Paginación con `desde` y `max_caracteres` (AC13).
+- [x] Fixture `tests/fixtures/apunte.pdf` sintético de dos páginas.
+- [ ] `npm run typecheck && npm test` pasan (pendiente: instalar dependencias).
+
+**Archivos:** `src/archivos.ts`, `src/tools.ts`, `tests/tools.test.ts`, `tests/app.test.ts`, `package.json`
+
+### T-A3: README
+- [x] Fila de `leer_archivo`, duración del token y problemas frecuentes.
+
+### Verificación manual
+- [ ] Desplegar y pedirle a Claude que lea un PDF real de un curso.

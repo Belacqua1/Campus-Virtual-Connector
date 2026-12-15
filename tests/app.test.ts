@@ -10,6 +10,7 @@ const SECRETO = "a".repeat(64);
 const HERRAMIENTAS = [
   "avisos_curso",
   "contenido_curso",
+  "leer_archivo",
   "listar_cursos",
   "mi_perfil",
   "notas_curso",
@@ -64,7 +65,7 @@ describe("crearApp", () => {
     }
   });
 
-  it("con el secreto correcto atiende MCP y lista exactamente las 8 herramientas", async () => {
+  it("con el secreto correcto atiende MCP y lista exactamente las 9 herramientas", async () => {
     const client = new Client({ name: "test", version: "0.0.0" });
     await client.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp/${SECRETO}`)));
     const { tools } = await client.listTools();

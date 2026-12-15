@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FUNCIONES_PERMITIDAS, MoodleClient, MoodleError, aplanar, fecha, textoPlano } from "../src/moodle.js";
-import { errorHttp, excepcionMoodle, instalarFetchFalso, normalizarEspacios } from "./helpers/fetchFalso.js";
+import {
+  FUNCIONES_PERMITIDAS,
+  MSG_TOKEN_INVALIDO,
+  MoodleClient,
+  MoodleError,
+  aplanar,
+  fecha,
+  textoPlano,
+} from "../src/moodle.js";
+import { archivoFalso, errorHttp, excepcionMoodle, instalarFetchFalso, normalizarEspacios } from "./helpers/fetchFalso.js";
 
 const TOKEN = "token-secreto-de-prueba";
 
@@ -121,5 +129,67 @@ describe("textoPlano (AC6)", () => {
   it("trunca con … en el límite", () => {
     expect(textoPlano("abcdefghij", 4)).toBe("abcd…");
     expect(textoPlano("abcd", 4)).toBe("abcd");
+  });
+});
+
+describe("MoodleClient.descargar (AC11, AC14)", () => {
+  const URL_OK = "https://moodle.test/webservice/pluginfile.php/55/mod_resource/content/1/programa.pdf";
+
+  it("rechaza otro origen u otra ruta sin llamar a fetch", async () => {
+    const { fetchFalso } = instalarFetchFalso({});
+    const moodle = new MoodleClient("https://moodle.test", TOKEN);
+    for (const url of [
+      "https://otro.test/webservice/pluginfile.php/1/x.pdf",
+      "http://moodle.test/webservice/pluginfile.php/1/x.pdf",
+      "https://moodle.test/pluginfile.php/1/x.pdf",
+      "https://moodle.test/webservice/rest/server.php",
+      "no es una url",
+    ]) {
+      await expect(moodle.descargar(url)).rejects.toThrow(MoodleError);
+    }
+    expect(fetchFalso).not.toHaveBeenCalled();
+  });
+
+  it("agrega el token y devuelve los bytes y el tipo", async () => {
+    const { llamadas } = instalarFetchFalso({ pluginfile: archivoFalso("hola", "text/plain") });
+    const moodle = new MoodleClient("https://moodle.test", TOKEN);
+    const d = await moodle.descargar(URL_OK);
+    expect(new TextDecoder().decode(d.bytes)).toBe("hola");
+    expect(d.tipo).toBe("text/plain");
+    expect(new URL(llamadas[0].url).searchParams.get("token")).toBe(TOKEN);
+  });
+
+  it("aplica el límite de tamaño", async () => {
+    instalarFetchFalso({ pluginfile: archivoFalso("x".repeat(2000), "text/plain") });
+    const moodle = new MoodleClient("https://moodle.test", TOKEN);
+    await expect(moodle.descargar(URL_OK, 1000)).rejects.toThrow("demasiado grande");
+  });
+
+  it("convierte el JSON de error de pluginfile en MoodleError, sin el token", async () => {
+    instalarFetchFalso({
+      pluginfile: archivoFalso(JSON.stringify({ error: "Sin permiso", errorcode: "nopermissions" }), "application/json"),
+    });
+    const moodle = new MoodleClient("https://moodle.test", TOKEN);
+    const e: any = await moodle.descargar(URL_OK).catch((x) => x);
+    expect(e).toBeInstanceOf(MoodleError);
+    expect(e.code).toBe("nopermissions");
+    expect(e.message).not.toContain(TOKEN);
+  });
+
+  it("un error HTTP no muestra la URL con el token", async () => {
+    instalarFetchFalso({ pluginfile: errorHttp(403) });
+    const moodle = new MoodleClient("https://moodle.test", TOKEN);
+    const e: any = await moodle.descargar(URL_OK).catch((x) => x);
+    expect(e.message).toBe("HTTP 403 al descargar el archivo");
+  });
+
+  it("invalidtoken da el mensaje de token vencido (en descargas y en llamadas)", async () => {
+    instalarFetchFalso({
+      pluginfile: archivoFalso(JSON.stringify({ error: "Invalid token", errorcode: "invalidtoken" }), "application/json"),
+      core_webservice_get_site_info: excepcionMoodle("invalidtoken", "Ficha (token) no válida"),
+    });
+    const moodle = new MoodleClient("https://moodle.test", TOKEN);
+    await expect(moodle.descargar(URL_OK)).rejects.toThrow(MSG_TOKEN_INVALIDO);
+    await expect(moodle.call("core_webservice_get_site_info")).rejects.toThrow(MSG_TOKEN_INVALIDO);
   });
 });
